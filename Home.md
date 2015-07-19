@@ -81,18 +81,65 @@ lessdb> db.employees.schema()
 
 Here is the output for this
 
-> {
->        "_id" : "ObjectId",
->        "emp_id" : "number",
->        "first_name" : "string",
->        "last_name" : "string",
->        "address" : "object",
->        "departments" : "Array",
->        "inactive" : null,
->        "email_address" : "string",
->        "reports_to" : "object",
->        "references" : "Array"
-> }
+```jscript
+{
+       "_id" : "ObjectId",
+       "emp_id" : "number",
+       "first_name" : "string",
+       "last_name" : "string",
+       "address" : "object",
+       "departments" : "Array",
+       "inactive" : null,
+       "email_address" : "string",
+       "reports_to" : "object",
+       "references" : "Array"
+}
+```
+
+If you notice, fields like `address`, `reports_to` are identified as `object`. To examine them further, you have pass in an `options` object that has the `recurse` property set to `true`, as shown below:
+
+```jscript
+lessdb> db.employees.schema({ recurse: true })
+```
+
+With the recurse property set, given below is the output you could expect.
+
+```jscript
+{
+        "_id" : "ObjectId",
+        "emp_id" : "number",
+        "first_name" : "string",
+        "last_name" : "string",
+        "address" : {
+                "address_line1" : "string",
+                "address_line2" : "string",
+                "city" : "string",
+                "state" : "string",
+                "zip_code" : "string"
+        },
+        "departments" : [
+                {
+                        "dept_name" : "string",
+                        "duration" : "string"
+                }
+        ],
+        "inactive" : null,
+        "email_address" : "string",
+        "reports_to" : {
+                "emp_id" : "number",
+                "designation" : "string"
+        },
+        "references" : [
+                "string"
+        ]
+}
+```
+
+By default, the `schema` function uses `findOne` to identify a row to come up with a schema. But you can also pass an additional property in the settings object to pin-point a certain row to look at, like this:
+
+```jscript
+lessdb> db.employees.schema({ recurse: true, query: { "emp_id" : 1 })
+```
 
 ## Resources
 
