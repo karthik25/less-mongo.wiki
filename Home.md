@@ -8,6 +8,13 @@ c:\mongodb\bin> mongo --shell less.mongo\less.mongo.js
 
 Once you press enter, the script is loaded and you get to see the default mongo prompt.
 
+## Sections
+
+* [Getting Started](#getting-started)
+* [Core Api Functions](#core-api-functions)
+* [Helpers for specialized functions](#helpers-for-specialized-functions)
+* [Iterables](#iterables)
+
 ## Getting Started
 
 To get started, lets import the `employees.json` ([resources](#resources)) in to an existing mongo database or create a new one. To import this file in to a collection called `employees` do the following:
@@ -140,6 +147,10 @@ By default, the `schema` function uses `findOne` to identify a row to come up wi
 ```jscript
 lessdb> db.employees.schema({ recurse: true, query: { "emp_id" : 1 })
 ```
+
+## Iterables
+
+This section contains information about functions that does not just return all the results at once, but does them in parts. All these functions are highly configurable with a number of properties. Let me begin with a variation of a function that you already read about - `findInArray2`.
 
 ## Resources
 
