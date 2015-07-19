@@ -81,7 +81,6 @@ lessdb> db.employees.schema()
 
 Here is the output for this
 
-> lessdb> db.employees.schema()
 > {
 >        "_id" : "ObjectId",
 >        "emp_id" : "number",
