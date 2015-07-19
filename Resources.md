@@ -1,1 +1,0 @@
-This page lists all the resource to help you get started faster!
