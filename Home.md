@@ -90,6 +90,7 @@ The next utility we are going to look at is the `set` utility. To update value(s
 
 ```jscript
 > db.collection.set({ }, {"someField": "someValue"})
+```
 
 Next function/utility is interesting. Its the `schema` function. This can be used to infer the schema of a collection. There are 2 ways by which you could use this function. First, is by calling without any parameters. 
 
