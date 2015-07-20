@@ -261,7 +261,7 @@ Here is the result after the function is changed to findInArray2, with a `defaul
                 }
         }
 ]
-```jscript
+```
 
 In order to see the remaining 1 result, you have to type the following:
 
