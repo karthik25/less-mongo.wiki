@@ -80,6 +80,17 @@ lessdb> db.employees.find({"emp_id":2}).getMaxDocStats()
 { "maxSize" : "0.4 kB", "maxDocId" : ObjectId("55aadea74f7dd415003a785c") }
 ```
 
+You can also make use of the `collectionStats` utility to find out some basic information about all the collections in the current db. Here is how you could call it.
+
+```jscript
+lessdb> db.collectionStats()
+```
+
+The next utility we are going to look at is the `set` utility. To update value(s) in mongo, you need to use `$set`. If you don't or just forget, the entire record is going to be overwritten. To avoid this less.mongo contains a wrapper called set. When you use this wrapper the update call is always wrapped with the `$set` modifier. Here is how you could use it:
+
+```jscript
+> db.collection.set({ }, {"someField": "someValue"})
+
 Next function/utility is interesting. Its the `schema` function. This can be used to infer the schema of a collection. There are 2 ways by which you could use this function. First, is by calling without any parameters. 
 
 ```jscript
@@ -148,9 +159,136 @@ By default, the `schema` function uses `findOne` to identify a row to come up wi
 lessdb> db.employees.schema({ recurse: true, query: { "emp_id" : 1 })
 ```
 
+For your reference here is an `options` object in its entirety.
+
+```jscript
+{
+    /* any valid mongo query */
+    query: {},
+    /* any valid mongo field list */
+    fields: {},
+    /* identify the schema for nested object too, valid values are true | false */
+    recurse: true
+}
+```
+
+The next utility you are going to see is the `findInArray` utility. At this point, even though you can filter on an array field, you get to see the entire results being returned and not just the array entries. This function is there to help you achieve that! Here is you have you would call it.
+
+```jscript
+> db.collection.findInArray(options)
+```
+
+Possible values for options include - tQuery (top-level query), tFields (top-level fields), aFieldName (the array field name) and aLimiter (the filter to be applied for the array entries). At this point the key/value pairs cannot be complex and can only be simple equalities, performed using ===
+
+```jscript
+{
+    /* top level query to limit documents */
+    tQuery: {},
+    /* top level field limiter, should include the array being filtered (obviously!) */
+    tFields: {},
+    /* Name of array field that you wish to filter further */
+    aFieldName: 'someArrayField',
+    /* Filter for the entries in the array, an exact match or a regex */
+    /*            and its treated as a list of "or" conditions */
+    aLimiter: { "someField": "someValue", "someOtherField": /regex/ },
+    /* A way to identify the parent element, it could be a field name */
+    /*       or a function that takes in a document and returns an object */
+    parentIdentifier: "_id"
+}
+```
+
+Lets start with an example to make it easier to understand. 
+
+```jscript
+lessdb> db.employees.findInArray({aFieldName:'departments', aLimiter: {"dept_name":/Eng/}, parentIdentifier: "emp_id"})
+```
+
+With the above query I am trying to find all the matching array documents within the `departments` field, where the `dept_name` field matches the regex value passed - `/Eng/`. Also in order to identify the parent document, I have passed in a string that identifies the `emp_id` field. Here is the output you could expect.
+
+```jscript
+[
+        {
+                "dept_name" : "Engineering",
+                "duration" : "2009-2010",
+                "p__id" : {
+                        "emp_id" : 1
+                }
+        },
+        {
+                "dept_name" : "Engineering",
+                "duration" : "2011-2015",
+                "p__id" : {
+                        "emp_id" : 3
+                }
+        },
+        {
+                "dept_name" : "Engineering",
+                "duration" : "2011-2012",
+                "p__id" : {
+                        "emp_id" : 4
+                }
+        }
+]
+```
+
 ## Iterables
 
-This section contains information about functions that does not just return all the results at once, but does them in parts. All these functions are highly configurable with a number of properties. Let me begin with a variation of a function that you already read about - `findInArray2`.
+This section contains information about functions that does not just return all the results at once, but does them in parts. All these functions are highly configurable with a number of properties. Let me begin with a variation of a function that you already read about - `findInArray2`. As the name suggests, behind the scenes this function just utilizes the `findInArray` function explained earlier. But, in addition to the settings available you also have another setting called the `defaultCount`. To explain further, let me just get back to the `findInArray` example. If you look at the sample output at the end of the previous section, you will see that you got back 3 results. 
+
+What if you just wanted to look at the first 2 result before moving on to the next result. Here is how you could do it.
+
+```jscript
+lessdb> db.employees.findInArray2({aFieldName:'departments', aLimiter: {"dept_name":/Eng/}, parentIdentifier: "emp_id", defaultCount: 2})
+```
+
+Here is the result after the function is changed to findInArray2, with a `defaultCount` property being set.
+
+```jscript
+[
+        {
+                "dept_name" : "Engineering",
+                "duration" : "2009-2010",
+                "p__id" : {
+                        "emp_id" : 1
+                }
+        },
+        {
+                "dept_name" : "Engineering",
+                "duration" : "2011-2015",
+                "p__id" : {
+                        "emp_id" : 3
+                }
+        }
+]
+```jscript
+
+In order to see the remaining 1 result, you have to type the following:
+
+```jscript
+lessdb> it()
+```
+
+With this step, you get to see the following, the remaining 1 entry
+
+```jscript
+[
+        {
+                "dept_name" : "Engineering",
+                "duration" : "2011-2012",
+                "p__id" : {
+                        "emp_id" : 4
+                }
+        }
+]
+```
+
+If you enter `it()` again, here is what you see.
+
+```bash
+iterator exhausted
+```
+
+This implies all the result have been displayed and there is nothing more to see. Note that by default, `10` items are displayed. But in this case, since the sample collection does not have that many documents, I chose to go with 2!
 
 ## Resources
 
