@@ -80,6 +80,34 @@ lessdb> db.employees.find({"emp_id":2}).getMaxDocStats()
 { "maxSize" : "0.4 kB", "maxDocId" : ObjectId("55aadea74f7dd415003a785c") }
 ```
 
+Next function that deals with the size of documents is the `getDocsAboveThreshold` function. This takes in a single parameter - `threshold` which is supposed to specify the size in *bytes* above which documents should be considered. Here is how you could call it on a collection.
+
+```jscript
+lessdb> var result = db.employees.getDocsAboveThreshold(500)
+```
+
+`result` now contains an object that has a combination of useful properties and functions. For example, the following would return the documents above the size of 500 bytes.
+
+```jscript
+lessdb> result.items
+[
+        {
+                "document_id" : ObjectId("55a32fbc4f7dd415003a785b"),
+                "document_size" : 537
+        }
+]
+```
+
+You can also make use of functions like `max`, `min' and `count`. In this case both `max` and `min` would return the same result.
+
+```jscript
+lessdb> result.max()
+{
+        "document_id" : ObjectId("55a32fbc4f7dd415003a785b"),
+        "document_size" : 537
+}
+```
+
 You can also make use of the `collectionStats` utility to find out some basic information about all the collections in the current db. Here is how you could call it.
 
 ```jscript
