@@ -98,7 +98,7 @@ lessdb> result.items
 ]
 ```
 
-You can also make use of functions like `max`, `min' and `count`. In this case both `max` and `min` would return the same result.
+You can also make use of functions like `max`, `min` and `count`. In this case both `max` and `min` would return the same result.
 
 ```jscript
 lessdb> result.max()
